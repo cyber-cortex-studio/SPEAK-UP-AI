@@ -13,6 +13,7 @@ import { CoachMessageBubble, type ChatMessage } from '../components/CoachMessage
 import { ForceRepeatCard } from '../components/ForceRepeatCard'
 import { MissionTrackerBar } from '../components/MissionTrackerBar'
 import { StuckChipsDrawer } from '../components/StuckChipsDrawer'
+import { getSavedEnglishLevel } from '../config/englishLevels'
 import {
   createCustomTalkLesson,
   getDailyWarmup,
@@ -299,6 +300,7 @@ export function CoachScreen() {
       customTopic: activeCustomTopic,
       isAudioTurn: Boolean(payload.userAudio),
       isWarmup: activeLesson.isWarmup,
+      englishLevel: getSavedEnglishLevel(),
     })
     const history: HistoryTurn[] = messages.map((m) => ({
       role: m.role,

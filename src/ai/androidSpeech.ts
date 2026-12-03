@@ -34,6 +34,38 @@ const MALE_VOICE_TOKENS = [
   '-tpf-',
 ]
 
+const TTS_BENGALI_DETECT = /[\u0980-\u09FF]/
+const TTS_BENGALI_STRIP = /[\u0980-\u09FF\u0964\u0965]+/g
+const TTS_INLINE_BENGALI_MARKER =
+  /\b(?:in\s+(?:bengali|bangla)\b|(?:bengali|bangla)\s*(?:translation|meaning|hint)\s*:)/i
+const TTS_TRAILING_BENGALI_INTRO =
+  /(?:\s*(?:in\s+(?:bengali|bangla)|(?:bengali|bangla)\s*(?:translation|meaning|hint))\s*[,:]\s*)$/i
+
+export function sanitizeTextForEnglishSpeech(rawText: string): string {
+  let text = rawText.trim()
+  if (!text) return ''
+
+  const firstBengaliIdx = text.search(TTS_BENGALI_DETECT)
+  if (firstBengaliIdx !== -1) {
+    const markerMatch = TTS_INLINE_BENGALI_MARKER.exec(text)
+    if (markerMatch && markerMatch.index < firstBengaliIdx) {
+      text = text.slice(0, markerMatch.index).trim()
+    }
+  }
+
+  return text
+    .replace(TTS_BENGALI_STRIP, ' ')
+    .replace(TTS_TRAILING_BENGALI_INTRO, '')
+    .replace(/[*_`#~]+/g, ' ')
+    .replace(/\(\s*\)/g, ' ')
+    .replace(/["'“”‘’]\s*["'“”‘’]/g, ' ')
+    .replace(/\s+["'“”‘’]+$/g, '')
+    .replace(/\s+([,.;!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[\s:,\-]+$/g, '')
+    .trim()
+}
+
 export function isAndroidSpeechSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -192,8 +224,8 @@ export interface AndroidSpeakOptions {
 }
 
 export function speakWithAndroidVoice(options: AndroidSpeakOptions): boolean {
-  const trimmed = options.text.trim()
-  if (!trimmed || !isAndroidSpeechSupported()) {
+  const cleanSpeechText = sanitizeTextForEnglishSpeech(options.text)
+  if (!cleanSpeechText || !isAndroidSpeechSupported()) {
     return false
   }
 
@@ -205,7 +237,7 @@ export function speakWithAndroidVoice(options: AndroidSpeakOptions): boolean {
     ? options.voiceURI?.slice(MALE_PITCH_PREFIX.length)
     : options.voiceURI
 
-  const utterance = new SpeechSynthesisUtterance(trimmed)
+  const utterance = new SpeechSynthesisUtterance(cleanSpeechText)
   const rawVoices = synth.getVoices()
 
   let chosenVoice: SpeechSynthesisVoice | undefined

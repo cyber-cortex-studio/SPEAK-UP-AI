@@ -80,9 +80,14 @@ export function CoachMessageBubble({
         <p>{message.text}</p>
 
         {!isUser && message.bengaliHint && (
-          <p className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
-            {message.bengaliHint}
-          </p>
+          <div className="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-700/80 flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
+              Bengali Meaning
+            </span>
+            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+              {message.bengaliHint}
+            </p>
+          </div>
         )}
 
         {!isUser && (

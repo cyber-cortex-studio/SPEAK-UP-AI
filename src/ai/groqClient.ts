@@ -389,7 +389,8 @@ async function postGroqChat(
     model,
     messages,
     temperature: 0.4,
-    max_tokens: 550,
+    frequency_penalty: 0.35,
+    max_tokens: 700,
   }
   if (useJsonMode) {
     body.response_format = { type: 'json_object' }
